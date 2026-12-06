@@ -1,37 +1,44 @@
-# 在 Linux / NVIDIA Blackwell 上复现
+# Reproduce the Qwen4 experiment on Linux and NVIDIA Blackwell
 
-本目录使用四个固定输入。部署所用的工作站和软件版本见[硬件记录](../../docs/hardware.md)。
+The conversion and benchmark use the following pinned inputs. The [hardware inventory](../../docs/hardware.md) records the workstation, driver, and compiler used for the measurements.
 
-| 输入 | 来源 / 固定版本 |
+| Input | Upstream revision |
 |---|---|
-| 两个 Q8_0 分片及对应的编辑清单 | [AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF · cad1f6b](https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF/tree/cad1f6be6a0dfaf5fa1fbdd47b2f7a18dd547681) |
-| 同底模的 NInfer v3 模板，内含 DFlash2 | [neroued/Qwen4-35B-A3B-NInfer · 007cddb](https://huggingface.co/neroued/Qwen4-35B-A3B-NInfer/tree/007cddbfff128ee6eeddeb516f978b521c8dcb74) |
-| 推理引擎、原生量化与容器构建 | [Neroued/ninfer · 8c115d9](https://github.com/Neroued/ninfer/tree/8c115d92dbb1b11701acc0073e265142281f4227) |
-| GGUF 读取、反量化与分词 | [Maxrio9/basalt · d3ddafb4](https://github.com/Maxrio9/basalt/tree/d3ddafb4cd75557d9fc17e2e5bcd7a6ae67aae3c) |
+| Two Q8_0 shards and the adapter that identifies the edited matrices | [AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF · cad1f6b](https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF/tree/cad1f6be6a0dfaf5fa1fbdd47b2f7a18dd547681) |
+| Native NInfer v3 template for the same base model, including DFlash2 | [neroued/Qwen4-35B-A3B-NInfer · 007cddb](https://huggingface.co/neroued/Qwen4-35B-A3B-NInfer/tree/007cddbfff128ee6eeddeb516f978b521c8dcb74) |
+| Inference engine, native quantization tools, and container build | [Neroued/ninfer · 8c115d9](https://github.com/Neroued/ninfer/tree/8c115d92dbb1b11701acc0073e265142281f4227) |
+| GGUF reader, dequantization, and tokenizer | [Maxrio9/basalt · d3ddafb4](https://github.com/Maxrio9/basalt/tree/d3ddafb4cd75557d9fc17e2e5bcd7a6ae67aae3c) |
 
-## 1. 准备环境
+## 1. Prepare the environment
 
-以下命令从仓库根目录开始。需要 Linux x86-64、可用的 NVIDIA 驱动、Docker 与 NVIDIA Container Toolkit、Git、curl。预留约 **200 GiB 或更多**工作空间用于输入权重、转换暂存和输出；Docker 镜像与编译缓存还会占用其自身的数据分区。Python 工具容器包含 PyTorch、nvcc 和编译扩展所需工具。下载目录默认是本案例的 `work/`；可以在运行脚本前把 `Q4_WORK` 设置为其他绝对路径。
+Start in the repository root on Linux x86-64 with a working NVIDIA driver, Docker, NVIDIA Container Toolkit, Git, and curl. Allow about **200 GiB or more** for source weights, intermediate files, and the final artifact. Docker images and the build cache also need space on Docker's data partition. The tools container supplies PyTorch, nvcc, and the tools for compiling CUDA extensions. The scripts default to this experiment's `work/` directory. You can set `Q4_WORK` to a different absolute path.
 
 ```bash
 cd experiments/qwen4-35b-a3b-ninfer
 export Q4_WORK="$PWD/work"
 bash scripts/fetch.sh all
 docker build -f Dockerfile.tools -t qwen4-lab-tools:cu130 .
-docker build -t qwen4-ninfer:8c115d9 "$Q4_WORK/src/ninfer"
 ```
 
-首次编译 NInfer 会花一些时间。这里使用该提交自带的 Dockerfile（CUDA 13.1.2）；原始测量在 CUDA 13.0 V13.0.88 工具链构建的同一版本引擎上完成。公开容器配方是可移植的构建入口，原始验收的模型、性能与构建条件分别见[实验记录](README.md)和[硬件表](../../docs/hardware.md)。此次开源整理验证了固定源码、下载校验、补丁应用、离线复算和客户端在线流式请求；公开容器配方尚未从空环境完整重建 31.86 GiB 模型并重跑全套验收。上游把 SM 12.0 的构建目标命名为 `rtx5090`；本案例的物理 GPU 是 RTX PRO 6000 Blackwell Workstation Edition。
-
-主模型 ID 已可用。原部署为兼容已有客户端还使用了一个额外 API 别名；需要这项功能时，在编译引擎镜像**之前**执行下面的命令。该补丁只更改 HTTP 模型名配置、查询和校验。
+The default model ID works without a patch. The measured deployment also supported a second API name for existing clients. If you need that option, apply the following patch **before building the engine image**. It changes HTTP model-name configuration, lookup, and validation.
 
 ```bash
 git -C "$Q4_WORK/src/ninfer" apply "$PWD/patches/ninfer-model-alias.patch"
 ```
 
-## 2. 转换并校验模型
+Build the engine from the pinned source tree:
 
-AtomicChat 已将编辑合入 Q8_0 分片。转换程序读取配套适配器的张量目录，要求 A、B 两侧完全对应且覆盖 **122 个编辑位置**。对这些位置，从已编辑 GGUF 读取矩阵，恢复 GDN 输出矩阵的列顺序，再编码进 NInfer 的权重布局。路由专家用 NVFP4，部分投影和嵌入使用行缩放 FP8；共享对象中的 PLE 子区间单独替换。其余权重、激活校准和草稿模型继承原生模板。
+```bash
+docker build -t qwen4-ninfer:8c115d9 "$Q4_WORK/src/ninfer"
+```
+
+The upstream Dockerfile uses CUDA 13.1.2. The original deployment compiled the same engine revision with CUDA 13.0 V13.0.88. Upstream calls its SM 12.0 build target `rtx5090`. The measured GPU was an RTX PRO 6000 Blackwell Workstation Edition.
+
+For the public release we verified the pinned sources, download checksums, patch application, offline audit, and live streaming client. A clean build of the full 31.86 GiB model followed by the complete acceptance suite remains unverified for this portable container recipe. [Original experiment](README.md) · [Measured build environment](../../docs/hardware.md)
+
+## 2. Convert and verify the model
+
+AtomicChat merged its edits into the Q8_0 shards. The converter reads the companion adapter's tensor directory and checks that its A and B entries match across all **122 edited matrices**. It reads the edited values from the GGUF shards, restores the native column order of the GDN output matrices, and encodes the values in NInfer's layout. Routed experts use NVFP4. Selected projections and embeddings use row-scaled FP8. The converter replaces only the PLE slice inside its shared object. The native template supplies the remaining weights, activation calibration, and draft model.
 
 ```bash
 bash scripts/tools.sh pack prepare
@@ -39,17 +46,17 @@ bash scripts/tools.sh pack assemble
 bash scripts/tools.sh check-weights
 ```
 
-转换使用 GPU，和在线推理同时运行会竞争资源。输出是 `$Q4_WORK/AtomicChat-Qwen4-35B-A3B.ninfer`（本次 **34,205,682,944 字节 / 31.86 GiB**）。组装后重读全部 122 处写入范围并比较 SHA-256。数值核对对每处稠密矩阵抽取三行，对每个专家组抽一个专家；相对源矩阵的最低样本余弦相似度为 **0.99659**。该检查覆盖布局与量化误差，生成质量由单独的任务测试评估。
+Conversion uses the GPU and can compete with a live inference service. The output is `$Q4_WORK/AtomicChat-Qwen4-35B-A3B.ninfer`. The measured artifact was **34,205,682,944 bytes (31.86 GiB)**. After assembly, the converter reads back all 122 edited ranges and checks their SHA-256 digests. The numerical check samples three rows per dense matrix and one expert per expert group. The lowest sampled cosine similarity to the source was **0.99659**. These checks cover tensor layout and quantization error. The date-understanding benchmark measures answer quality separately. [Per-matrix checksums, cosine values, and artifact digest](results/weights.json)
 
-[本次原生产物 SHA-256、每处转换摘要和抽样余弦值](results/weights.json)。上游写入器为每次组装生成新的 artifact UUID，因此完整文件哈希是本次实物的标识；复建可比较 `work/edit-map.json` 中的各矩阵哈希、数值校验和服务结果。组装器会拒绝覆盖已有输出。再次组装可使用新的工作目录，或先移走已有产物。
+The upstream writer generates a fresh artifact UUID for each build. The full-file digest identifies the measured artifact. To compare a new build, use the per-matrix hashes from `work/edit-map.json`, the numerical checks, and the service results. The writer refuses to overwrite an existing artifact. Move the previous artifact or choose a new working directory before assembling again.
 
-## 3. 启动服务
+## 3. Start the server
 
 ```bash
 THINKING=off bash scripts/serve.sh
 ```
 
-脚本前台运行，默认监听 `http://127.0.0.1:8080`。从第二个终端检查：
+The script runs in the foreground and listens on `http://127.0.0.1:8080` by default. From a second terminal, check readiness, inspect the model, and send a short request.
 
 ```bash
 curl -fsS http://127.0.0.1:8080/health
@@ -57,14 +64,16 @@ curl -fsS http://127.0.0.1:8080/v1/models
 curl -fsS http://127.0.0.1:8080/monitor/info
 curl -fsS http://127.0.0.1:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"qwen4-35b-a3b-uncensored","messages":[{"role":"user","content":"用一句话解释稀疏注意力。"}],"max_tokens":256}'
+  -d '{"model":"qwen4-35b-a3b-uncensored","messages":[{"role":"user","content":"Explain sparse attention in one sentence."}],"max_tokens":256}'
 ```
 
-运行参数为上下文 1,048,576、并发 8、共享上下文池 20 GiB、FP8 KV、FP32 GDN、主机上下文池 0 B、PLE 放主机、预填充块 4,096。DFlash2 最多提出 7 个 token，自适应验证，使用完整 proposal head 并启用视觉。使用 `THINKING=on` 启动可复测默认思考；单个请求也可以显式发送 `"reasoning_effort":"none"`。停止前台服务可使用 `docker stop qwen4-eight-streams`。[完整启动参数](scripts/serve.sh)
+The configuration provides a 1,048,576-token window and eight request slots. It uses a shared 20 GiB device context pool, FP8 KV, FP32 GDN state, a 0 B host context pool, host placement for PLE, and 4,096-token prefill chunks. DFlash2 proposes up to seven tokens with adaptive verification and the full proposal head. Vision is enabled. To test thinking as the server default, restart with `THINKING=on`. An individual request can disable thinking with `"reasoning_effort":"none"`. Stop the foreground service with `docker stop qwen4-eight-streams`. [Launch script](scripts/serve.sh)
 
-## 4. 压测与验收
+## 4. Run the benchmarks
 
-保持模型服务运行，在同一案例目录执行。脚本使用源 GGUF 分词器构造各路独立提示。API 返回的实际输入长度包括聊天模板。新轮次使用独立前缀；复跑同一个前缀可能命中缓存。每轮检查 `cached_tokens`、`output_tokens`、八路重叠时间、最慢客户端与服务端解码速度。工具输出 `cold_8x150` 判断结果，并保存所有 lane 的计时。
+Keep the server running and execute these commands from the same experiment directory. The client uses the source GGUF tokenizer to construct independent prompts. The server-reported input length includes the chat template. Use distinct prefixes for cold waves. A repeated prefix can produce a cache hit.
+
+For each speed run, inspect `cached_tokens`, `output_tokens`, the eight-stream overlap, and the slowest client and server decode rates. The client saves all per-stream timings and reports whether the run met the `cold_8x150` criterion.
 
 ```bash
 for wave in 1 2 3; do
@@ -79,7 +88,7 @@ bash scripts/tools.sh bench quality --mode off --max-tokens 384 \
   --save runs/off-quality.json
 ```
 
-开启默认思考并重启服务后，可用下面的设置复测实际可见输出与质量。脚本的 `--mode server` 会省略请求内的思考开关。长文测试在约 8%、48%、88% 三个位置写入随机代码；只对可见回复中按顺序返回的代码评分。
+After restarting with thinking on, use these settings to test visible output and quality. With `--mode server`, the client omits the request-level thinking override. The retrieval workload places random codes at about 8%, 48%, and 88% of the document and scores them in the order they appear in the visible reply.
 
 ```bash
 bash scripts/tools.sh bench speed --mode server --input 1024 --max-tokens 2048 \
@@ -90,4 +99,4 @@ bash scripts/tools.sh bench quality --mode server --max-tokens 2048 \
   --save runs/on-quality.json
 ```
 
-本案例采用本机流式客户端。发布的逐路记录可独立复算，新的复测应同时注明显卡型号与功耗、引擎提交、推测解码配置、是否开启思考、输出上限、缓存命中和其他业务流量。[实验结果](README.md)
+The measurements used a local streaming client. When reporting a new run, include the GPU model and power limit, engine revision, speculative decoding settings, thinking mode, output limit, cache hits, and other traffic during the test. The published per-stream records can be audited without a GPU. [Experiment results](README.md)

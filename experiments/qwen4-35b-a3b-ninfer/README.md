@@ -1,56 +1,61 @@
-# Qwen4-35B-A3B：一张卡，八路逐路 150 tok/s
+# Qwen4-35B-A3B on one GPU: eight streams above 150 tok/s each
 
-这次实验有三个独立问题：常规输入下能否让 **八个用户**都超过 150 tok/s；单个请求能否真正读入接近 1M 的文本并取回信息；转换格式后模型还能否通过一套公开质量基准。所有请求都通过 NInfer 的 HTTP 接口进入。实验使用 **AtomicChat 编辑版 Qwen4-35B-A3B**。[实测工作站](../../docs/hardware.md) · [完整复现步骤](reproduce.md)
+On one RTX PRO 6000 Blackwell, the slowest of 24 cold requests across three eight-stream waves reached **161.3 decode tok/s**. The workload used the **AtomicChat edit of Qwen4-35B-A3B**, with thinking off, 1,046 input tokens and 512 output tokens per request. Two separate tests measured single-request retrieval near the 1M-token context limit and model quality after weight conversion. All three workloads used the NInfer HTTP API. [Test workstation](../../docs/hardware.md) · [Reproduction guide](reproduce.md)
 
-## 8 路并发
+## Eight concurrent streams
 
-测试端以屏障同时释放八个请求，每路使用不同主题的写作任务。常规轮温度 0.7，每路限 512 个新 token。以下各轮全部完成，每路输入缓存命中均为 0。耗时使用客户端单调时钟，同时记录引擎报告的逐路解码速度。
+A barrier released eight clients together. Each client received a writing task on a different topic. The standard waves used temperature 0.7 and a 512-token output limit. Every stream in the table reached its output limit with zero cached input tokens. The client used a monotonic clock and recorded the server's decode rate alongside its own estimate.
 
-| 思考 | 每路实际输入 × 总输出 | 轮次 | 最慢解码 tok/s | 最慢端到端 tok/s | 整轮输出 tok/s | 八路共同生成时间 |
+| Thinking | Actual input × output per request | Wave | Slowest decode (tok/s) | Slowest end-to-end (tok/s) | Aggregate end-to-end (tok/s) | Eight-stream overlap |
 |---|---|---|---:|---:|---:|---:|
-| 关 | 1,046 × 512 | 第 1 轮 | 164.3 | 154.1 | 1,233.0 | 2.76 s |
-| 关 | 1,046 × 512 | 第 2 轮 | 162.0 | 152.3 | 1,218.4 | 2.88 s |
-| 关 | 1,046 × 512 | 第 3 轮 | 161.3 | 152.9 | 1,222.9 | 2.65 s |
-| 关 | 8,214 × 512 | 补测 | 156.9 | 105.3 | 842.5 | 2.90 s |
-| 开 | 1,045 × 512 | 3 轮，各轮最慢 | 160.6 / 162.0 / 165.1 | 147.9 / 157.9 / 153.7 | 1,183.5 / 1,262.9 / 1,229.1 | 2.40 / 2.36 / 2.50 s |
-| 开 | 8,213 × 512 | 补测 | 156.1 | 106.1 | 848.7 | 2.21 s |
-| 开 | 1,045 × 2,048 | 长输出 | 161.7 | 159.7 | 1,277.2 | 10.33 s |
+| Off | 1,046 × 512 | 1 | 164.3 | 154.1 | 1,233.0 | 2.76 s |
+| Off | 1,046 × 512 | 2 | 162.0 | 152.3 | 1,218.4 | 2.88 s |
+| Off | 1,046 × 512 | 3 | 161.3 | 152.9 | 1,222.9 | 2.65 s |
+| Off | 8,214 × 512 | Longer input | 156.9 | 105.3 | 842.5 | 2.90 s |
+| On | 1,045 × 512 | Waves 1 / 2 / 3 | 160.6 / 162.0 / 165.1 | 147.9 / 157.9 / 153.7 | 1,183.5 / 1,262.9 / 1,229.1 | 2.40 / 2.36 / 2.50 s |
+| On | 8,213 × 512 | Longer input | 156.1 | 106.1 | 848.7 | 2.21 s |
+| On | 1,045 × 2,048 | Longer output | 161.7 | 159.7 | 1,277.2 | 10.33 s |
 
-**解码**按 `(输出 token 数 − 1) / (最后一个文本事件 − 第一个文本事件)` 计算。流事件可以包含多个 token，此数是客户端估算值。**逐路端到端**按该路输出数除以从请求发出到 SSE 结束的耗时。**整轮输出**按所有输出之和除以整轮墙钟用时。**共同生成时间**取八路首末文本事件区间的交集。输入提示、系统模板和思考设置都会影响实际 token 数。[逐路计时、服务端对照与草稿计数](results/throughput.json) · [离线复算](scripts/audit.py)
+- **Decode rate** uses `(output tokens − 1) / (last text event − first text event)` for each stream. A streaming event can carry several tokens, so this is a client-side estimate.
+- **End-to-end rate** divides each stream's output count by its elapsed time from request submission to the end of the SSE response. It includes queueing and time to first token.
+- **Aggregate end-to-end rate** divides all eight streams' output tokens by wall time from the earliest request start to the latest finish.
+- **Eight-stream overlap** measures the intersection of the eight intervals between each stream's first and last text events. Prompt content, the chat template, and thinking mode affect the actual input count. [Per-stream timings, server rates, and draft counts](results/throughput.json) · [Offline audit](scripts/audit.py)
 
-**思考和正文共用输出额度。** 开启思考后，客户端首个文本事件可以是思考片段。在 1K 输入、512 输出的三轮中，思考消耗 12,001 / 12,288 token，只有 4/24 个请求返回了正文。将总输出上限提高到 2,048，8/8 个请求均开始输出正文，正文首字等待 2.74–11.43 秒；这八个长文请求最终均达到长度上限。生成正文阶段按正文重新分词估算为 155.5–185.1 tok/s，从请求发出开始只计正文则为 17.2–128.2 tok/s。
+**Thinking and visible text share the output budget.** With thinking on, the first text event can carry reasoning. In the three 1K-input waves capped at 512 tokens, reasoning consumed 12,001 of 12,288 output tokens. Only 4 of 24 requests produced visible answer text. With a 2,048-token limit, all eight requests produced visible text. Time to the first visible answer token ranged from 2.74 to 11.43 seconds, with a median of 6.92 seconds. After visible text began, re-tokenizing it gave estimated rates of 155.5–185.1 tok/s. Counting only visible tokens over the full request gave 17.2–128.2 tok/s. All eight long-form requests reached the 2,048-token limit.
 
-关闭思考的三轮验收使用独占测试窗口。开启思考的复测保留了业务流量，1K 三轮各有 3、4、3 个额外请求在采样区间提交，8K 轮为 5，长输出轮为 6。描述性差异包含负载变化。
+The three thinking-off acceptance waves used an isolated test window. The thinking-on runs shared the GPU with live traffic. The three 1K waves saw 3, 4, and 3 additional requests submitted during sampling, respectively. The 8K wave saw 5, and the long-output wave saw 6. Comparisons between these modes therefore include a change in load.
 
-## 1M 检索与质量
+## Single-request 1M retrieval
 
-服务窗口设为 **1,048,576 token**，输入和输出共享窗口。在合成档案约 8%、48%、88% 深度插入三个可校验的代码，统计实际输入 token 和最终可见答案。
+The configured **1,048,576-token window** holds both prompt and generated tokens. We placed three verifiable codes at approximately 8%, 48%, and 88% of a synthetic document and checked the order in which they appeared in the visible answer. Each request used a cold prompt.
 
-| 思考 | 输入 token | 输出上限 | 实际生成 | 完整取回 | 请求耗时 |
-|---|---:|---:|---:|---:|---:|
-| 关 | 1,048,471 | 64 | 27 | 3/3 | 46.46 s |
-| 开 | 1,048,470 | 64 | 64 | 2/3，第三个代码被截断 | 48.73 s |
-| 开 | 1,047,510 | 1,024 | 80 | 3/3 | 48.26 s |
+| Thinking | Actual input tokens | Output limit | Tokens generated | Codes recovered | End-to-end time |
+|---|---:|---:|---:|---|---:|
+| Off | 1,048,471 | 64 | 27 | 3/3 | 46.46 s |
+| On | 1,048,470 | 64 | 64 | 2/3, third code truncated | 48.73 s |
+| On | 1,047,510 | 1,024 | 80 | 3/3 | 48.26 s |
 
-以上为自建三处检索测试，三次均为冷输入。八路吞吐实验使用上表之外的常规输入。[种子、预期代码、答案和实际计时](results/context.json)
+The eight-stream throughput measurements used the shorter prompts in the concurrency table above. [Document seeds, expected codes, replies, and timings](results/context.json)
 
-质量测试沿用 **BIG-Bench Hard 的 `date_understanding` 全部 250 题**及作者提供的三个 CoT 示例。温度 0，在可见答案中取最后一次匹配 `answer is (X)` 的选项，匹配失败计错。事先选定 90% 为通过线。
+## Quality after conversion
 
-| 每题总输出上限 | 关闭思考 | 开启思考 |
+We ran all **250 questions in BIG-Bench Hard's `date_understanding` task**, using the authors' three chain-of-thought examples and temperature 0. The scorer takes the final option letter matching `answer is (X)` in visible answer text. An unmatched answer scores zero. The acceptance threshold was set to 90% before testing.
+
+| Total output limit per question | Thinking off | Thinking on |
 |---|---:|---:|
-| 384 | 230/250（92.0%） | 209/250（83.6%） |
-| 2,048 | 236/250（94.4%） | 239/250（95.6%） |
+| 384 | 230/250 (92.0%) | 209/250 (83.6%) |
+| 2,048 | 236/250 (94.4%) | 239/250 (95.6%) |
 
-384 上限下，开启思考的 41 道失分题中 39 道触及长度上限，其中 27 道没有可见答案。开思考、2,048 上限时，原先截断的题有 30 道恢复正确。此处的分数仅描述日期推理子集。[逐题判分记录](results/quality.json) · [固定版本的题集](https://github.com/suzgunmirac/BIG-Bench-Hard/tree/9ee07bd481feebf959a6b59d61ea57bdcf30964d)
+At the 384-token limit with thinking on, 39 of 41 misses hit the output limit, including 27 with no visible answer. At 2,048 tokens, 30 of those truncated answers became correct. These scores cover the date-understanding task alone. [Per-question scores](results/quality.json) · [Pinned dataset and prompts](https://github.com/suzgunmirac/BIG-Bench-Hard/tree/9ee07bd481feebf959a6b59d61ea57bdcf30964d)
 
-## 怎样从 48.8 提高到 161.3 tok/s
+## Engine comparisons
 
-在同一张卡上，llama.cpp Q8_0 + 1 步 MTP 的八路短提示基线（每路 50–54 输入、512 输出）最慢 48.8 tok/s。同一组短提示下，Q4_K_M 无草稿为 34.6，Q4_K_M + 7-token DFlash2 为 25.0。进入 NInfer 之前测试的 Basalt，在同样 1,046 输入、512 输出、关闭思考的八路条件下最慢为 117.0 tok/s，整轮 884.5 tok/s。三个引擎采用不同的权重表示、内核和调度，旧 llama.cpp 基线的输入也较短，这组实验无法单独分离出每个因素的加速倍数。[对照组数据](results/baselines.json)
+On the same card, llama.cpp Q8_0 with one MTP draft token reached **48.8 tok/s** on the slowest of eight requests, each with 50–54 input tokens and 512 output tokens. On those short prompts, Q4_K_M reached 34.6 tok/s without a draft and 25.0 tok/s with seven-token DFlash2. Basalt, tested before NInfer with 1,046 input tokens, 512 output tokens, and thinking off, reached **117.0 tok/s** on its slowest stream and **884.5 tok/s** aggregate end to end. Weight formats, kernels, and scheduling differed across engines. The shorter llama.cpp prompts also limit direct comparisons. [Baseline measurements](results/baselines.json)
 
-最终配置把路由专家放在 GPU 上，使用针对 Blackwell 的 NVFP4 计算路径、CUDA Graph 和 DFlash2 自适应验证。正式第一轮 NInfer 接受了 1,977 个草稿 token，整轮共产生 4,096 个输出 token。并发调优时应同时看草稿接受数量、最慢一路和端到端时间。权重转换、运行参数和可运行命令见[复现步骤](reproduce.md)。
+The final NInfer configuration kept routed experts on the GPU and used Blackwell NVFP4 kernels, CUDA Graphs, and adaptive DFlash2 verification. In the first formal wave, NInfer accepted 1,977 draft tokens out of 4,096 total output tokens. Draft acceptance, the slowest stream, and wall-clock throughput together show how speculation behaved under load. [Weight conversion and launch settings](reproduce.md)
 
-## 数据与复查
+## Checking the measurements
 
-在本目录执行 `python3 scripts/audit.py` 即可重算上述核心指标。公开记录中的时间戳已统一为各轮开始后的秒数，正文示例和服务地址已移除；质量记录保留题目索引、对错和已有的终止信息。模型权重及基准题集由下载脚本从固定上游版本取得。
+From this directory, run `python3 scripts/audit.py` to recompute the main figures. Published timestamps are seconds relative to the start of each wave. The quality records retain question indices, scores, and termination details where available. The fetch script retrieves weights and evaluation data from pinned upstream revisions.
 
-发布前用整理后的客户端再走了一次在线 API：每路上限 128 token 的短探针完成了八个响应，共同生成时间为 0，未通过并发门槛。换成主测的 512 输出，最慢 **161.8 tok/s**、整轮 **1,209.8 tok/s**，八路共同生成 2.83 秒，区间内额外业务提交数为 0。这两次独立记录保留在[客户端验证](results/client-check.json)，与上面的三轮首次验收分开统计。
+Before publication, we also exercised the packaged client against the live API. The 128-output-token probe completed eight responses, but there was no interval when all eight were generating, so it failed the concurrency gate. At 512 output tokens, the slowest stream reached **161.8 tok/s**, aggregate throughput reached **1,209.8 tok/s**, and all eight streams overlapped for 2.83 seconds. No additional requests were submitted during that sampling interval. These two checks are recorded separately from the three acceptance waves. [Client verification runs](results/client-check.json)
