@@ -1,0 +1,104 @@
+[
+  {
+    "mode": "off",
+    "window": 1048576,
+    "seed": 930145,
+    "max_output": 64,
+    "depths": [
+      0.08,
+      0.48,
+      0.88
+    ],
+    "evaluated": 1048471,
+    "generated": 27,
+    "expected": [
+      "18832070",
+      "98386638",
+      "33246822"
+    ],
+    "response": "18832070\n98386638\n33246822",
+    "correct": true,
+    "seconds": 46.46413713200309,
+    "timings": {
+      "cache_n": 0,
+      "draft_n": 41,
+      "draft_n_accepted": 17,
+      "predicted_ms": 66.286215,
+      "predicted_n": 27,
+      "predicted_per_second": 392.2384163886866,
+      "predicted_per_token_ms": 2.5494698076923075,
+      "prompt_ms": 46244.504737,
+      "prompt_n": 1048471,
+      "prompt_per_second": 22672.33709092193,
+      "prompt_per_token_ms": 0.04410661309373364
+    }
+  },
+  {
+    "mode": "on",
+    "window": 1048576,
+    "seed": 930145,
+    "max_output": 64,
+    "depths": [
+      0.08,
+      0.48,
+      0.88
+    ],
+    "evaluated": 1048470,
+    "generated": 64,
+    "expected": [
+      "18832070",
+      "98386638",
+      "33246822"
+    ],
+    "response": "18832070\n98386638\n33246",
+    "correct": false,
+    "seconds": 48.72588299600466,
+    "timings": {
+      "cache_n": 0,
+      "draft_n": 87,
+      "draft_n_accepted": 41,
+      "predicted_ms": 205.771494,
+      "predicted_n": 64,
+      "predicted_per_second": 306.16485682900276,
+      "predicted_per_token_ms": 3.26621419047619,
+      "prompt_ms": 48357.645689000004,
+      "prompt_n": 1048470,
+      "prompt_per_second": 21681.57661650797,
+      "prompt_per_token_ms": 0.04612210715518804
+    }
+  },
+  {
+    "mode": "on",
+    "window": 1048576,
+    "seed": 930157,
+    "max_output": 1024,
+    "depths": [
+      0.08,
+      0.48,
+      0.88
+    ],
+    "evaluated": 1047510,
+    "generated": 80,
+    "expected": [
+      "77916812",
+      "47799708",
+      "13978259"
+    ],
+    "response": "**Cedar:** 77916812\n**Ember:** 47799708\n**Harbor:** 13978259",
+    "correct": true,
+    "seconds": 48.258647419002955,
+    "timings": {
+      "cache_n": 0,
+      "draft_n": 109,
+      "draft_n_accepted": 58,
+      "predicted_ms": 193.36145800000003,
+      "predicted_n": 80,
+      "predicted_per_second": 408.56125526318687,
+      "predicted_per_token_ms": 2.4476133924050636,
+      "prompt_ms": 47893.301083,
+      "prompt_n": 1047510,
+      "prompt_per_second": 21871.74356982922,
+      "prompt_per_token_ms": 0.04572109200198566
+    }
+  }
+]

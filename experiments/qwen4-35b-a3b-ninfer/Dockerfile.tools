@@ -1,0 +1,10 @@
+# Packing requires nvcc and PyTorch's CUDA extension build tools.
+FROM nvidia/cuda:13.0.2-devel-ubuntu24.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-venv python3-dev g++ ninja-build ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:${PATH}" TORCH_CUDA_ARCH_LIST="12.0" MAX_JOBS=2
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu130 'torch==2.14.1+cu130' \
+    && pip install --no-cache-dir numpy regex ninja setuptools
+WORKDIR /case

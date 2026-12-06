@@ -1,0 +1,210 @@
+--- a/src/product/config/schema.h
++++ b/src/product/config/schema.h
+@@ -52,6 +52,7 @@
+     ServerPort,
+     ApiKey,
+     ModelId,
++    ModelAlias,
+     Cors,
+     MaxRequestSize,
+     ResponseRecords,
+--- a/src/product/config/options.h
++++ b/src/product/config/options.h
+@@ -91,6 +91,7 @@
+     int port             = 8080;
+     std::string api_key;
+     std::optional<std::string> model_id_override;
++    std::string model_alias;
+     bool enable_cors                       = false;
+     std::size_t max_request_bytes          = kDefaultMaxRequestBytes;
+     std::size_t response_store_max_records = kDefaultResponseStoreRecords;
+--- a/src/product/config/schema.cpp
++++ b/src/product/config/schema.cpp
+@@ -103,6 +103,8 @@
+      "Authentication key; empty disables authentication.", Scope::Serve},
+     {Field::ModelId, "server.model_id", "--model-id", "", "ID",
+      "Public model alias; empty uses the artifact name.", Scope::Serve},
++    {Field::ModelAlias, "server.model_alias", "--model-alias", "", "ID",
++     "Additional public name for the same model; empty disables it.", Scope::Serve},
+     {Field::Cors, "server.cors", "--cors", "--no-cors", "", "Permissive CORS headers.",
+      Scope::Serve},
+     {Field::MaxRequestSize, "server.max_request_size", "--max-request-size", "", "SIZE",
+@@ -418,6 +420,7 @@
+     case Field::CostPresets:
+     case Field::ApiKey:
+     case Field::ModelId:
++    case Field::ModelAlias:
+     case Field::RequestJsonl:
+     case Field::Regex:
+         return text(value);
+--- a/src/product/config/options.cpp
++++ b/src/product/config/options.cpp
+@@ -502,6 +502,9 @@
+         case Field::ModelId:
+             if (!string().empty()) parsed.serve.model_id_override = string();
+             break;
++        case Field::ModelAlias:
++            parsed.serve.model_alias = string();
++            break;
+         case Field::Cors:
+             parsed.serve.enable_cors = boolean();
+             break;
+--- a/src/product/config/configuration.cpp
++++ b/src/product/config/configuration.cpp
+@@ -239,6 +239,9 @@
+             break;
+         case Field::ModelId:
+             value = server->model_id_override.value_or("artifact name");
++            break;
++        case Field::ModelAlias:
++            value = server->model_alias;
+             break;
+         case Field::Cors:
+             value = server->enable_cors;
+--- a/src/serve/openai_common.h
++++ b/src/serve/openai_common.h
+@@ -29,13 +29,14 @@
+ void apply_openai_prompt_cache_policy(GenerationRequest& request, OpenAIPromptCachePolicy policy);
+ 
+ std::string make_models_list(const std::string& model_id, std::int64_t created,
+-                             std::uint32_t max_model_len);
++                             std::uint32_t max_model_len, const std::string& alias = {});
+ std::string make_model_object(const std::string& model_id, std::int64_t created,
+                               std::uint32_t max_model_len);
+ std::string make_error_body(const ApiError& error);
+ std::int64_t unix_time_now();
+ 
+-void validate_openai_model(std::string_view requested, std::string_view available);
++bool matches_openai_model(std::string_view requested, std::string_view available, std::string_view alias);
++void validate_openai_model(std::string_view requested, std::string_view available, std::string_view alias = {});
+ 
+ std::string new_openai_chat_completion_id();
+ std::string new_openai_chat_tool_call_id();
+--- a/src/serve/openai_common.cpp
++++ b/src/serve/openai_common.cpp
+@@ -178,27 +178,22 @@
+         policy.automatic != OpenAIPromptCacheAutomatic::Disabled;
+ }
+ 
++namespace {
++Json model_object(const std::string& id, std::int64_t created, std::uint32_t context) {
++    return {{"id", id}, {"object", "model"}, {"created", created}, {"owned_by", "ninfer"}, {"max_model_len", context}};
++}
++} // namespace
++
+ std::string make_models_list(const std::string& model_id, std::int64_t created,
+-                             std::uint32_t max_model_len) {
+-    // vLLM/llama.cpp-compatible discovery metadata for the configured per-request context limit.
+-    const Json payload = {{"object", "list"},
+-                          {"data", Json::array({Json{{"id", model_id},
+-                                                     {"object", "model"},
+-                                                     {"created", created},
+-                                                     {"owned_by", "ninfer"},
+-                                                     {"max_model_len", max_model_len}}})}};
+-    return payload.dump();
++                             std::uint32_t max_model_len, const std::string& alias) {
++    Json models = Json::array({model_object(model_id, created, max_model_len)});
++    if (!alias.empty() && alias != model_id) models.push_back(model_object(alias, created, max_model_len));
++    return Json{{"object", "list"}, {"data", std::move(models)}}.dump();
+ }
+ 
+ std::string make_model_object(const std::string& model_id, std::int64_t created,
+                               std::uint32_t max_model_len) {
+-    // vLLM/llama.cpp-compatible discovery metadata for the configured per-request context limit.
+-    const Json payload = {{"id", model_id},
+-                          {"object", "model"},
+-                          {"created", created},
+-                          {"owned_by", "ninfer"},
+-                          {"max_model_len", max_model_len}};
+-    return payload.dump();
++    return model_object(model_id, created, max_model_len).dump();
+ }
+ 
+ std::string make_error_body(const ApiError& error) {
+@@ -214,8 +209,12 @@
+         .count();
+ }
+ 
+-void validate_openai_model(std::string_view requested, std::string_view available) {
+-    if (requested == available) { return; }
++bool matches_openai_model(std::string_view requested, std::string_view available, std::string_view alias) {
++    return requested == available || (!alias.empty() && requested == alias);
++}
++
++void validate_openai_model(std::string_view requested, std::string_view available, std::string_view alias) {
++    if (matches_openai_model(requested, available, alias)) { return; }
+     ApiError error;
+     error.status  = 404;
+     error.type    = "invalid_request_error";
+--- a/src/serve/openai_chat_http.cpp
++++ b/src/serve/openai_chat_http.cpp
+@@ -28,7 +28,7 @@
+         RequestLimits limits;
+         limits.default_max_tokens = options_.launch.generation.max_tokens;
+         request                   = parse_chat_completion_request(parse_json_body(req), limits);
+-        validate_openai_model(request.model, public_model_id_);
++        validate_openai_model(request.model, public_model_id_, options_.model_alias);
+     } catch (const ApiException& exception) {
+         write_openai_error(res, exception.error());
+         return;
+--- a/src/serve/openai_responses_http.cpp
++++ b/src/serve/openai_responses_http.cpp
+@@ -246,7 +246,7 @@
+         RequestLimits limits;
+         limits.default_max_tokens = options_.launch.generation.max_tokens;
+         request = parse_openai_responses_create_request(parse_json_body(req), limits);
+-        validate_openai_model(request.prompt.model, public_model_id_);
++        validate_openai_model(request.prompt.model, public_model_id_, options_.model_alias);
+         resolved = resolve_openai_responses_prompt(request.prompt, openai_responses_store_, id,
+                                                    request.store);
+     } catch (const ApiException& exception) {
+@@ -545,7 +545,7 @@
+         limits.default_max_tokens = options_.launch.generation.max_tokens;
+         OpenAIResponsesPromptRequest request =
+             parse_openai_responses_input_tokens_request(parse_json_body(req), limits);
+-        validate_openai_model(request.model, public_model_id_);
++        validate_openai_model(request.model, public_model_id_, options_.model_alias);
+         OpenAIResponsesResolvedPrompt resolved =
+             resolve_openai_responses_prompt(request, openai_responses_store_, std::nullopt, false);
+         const int tokens = service_->count_prompt_tokens(
+--- a/src/serve/http_server.cpp
++++ b/src/serve/http_server.cpp
+@@ -489,13 +489,13 @@
+ 
+ void HttpServer::handle_models(const httplib::Request&, httplib::Response& res) const {
+     res.set_content(
+-        make_models_list(public_model_id_, unix_time_now(), options_.launch.engine.max_context),
++        make_models_list(public_model_id_, unix_time_now(), options_.launch.engine.max_context, options_.model_alias),
+         "application/json");
+ }
+ 
+ void HttpServer::handle_model(const httplib::Request& req, httplib::Response& res) const {
+     const std::string id = req.matches.size() > 1 ? req.matches[1].str() : std::string();
+-    if (id != public_model_id_) {
++    if (!matches_openai_model(id, public_model_id_, options_.model_alias)) {
+         ApiError error;
+         error.status  = 404;
+         error.type    = "invalid_request_error";
+@@ -505,7 +505,7 @@
+         return;
+     }
+     res.set_content(
+-        make_model_object(public_model_id_, unix_time_now(), options_.launch.engine.max_context),
++        make_model_object(id, unix_time_now(), options_.launch.engine.max_context),
+         "application/json");
+ }
+ 
+--- a/tests/test_openai_schema.cpp
++++ b/tests/test_openai_schema.cpp
+@@ -986,6 +986,11 @@
+     failures +=
+         check(models["data"][0]["id"] == "qwen" && models["data"][0]["max_model_len"] == 240000,
+               "models list advertises the configured context limit");
++    const Json names = Json::parse(make_models_list("qwen", 7, 240000, "legacy"));
++    failures += check(names["data"].size() == 2 && names["data"][1]["id"] == "legacy" &&
++                          matches_openai_model("legacy", "qwen", "legacy") &&
++                          !matches_openai_model("other", "qwen", "legacy"),
++                      "the additional model name resolves only to its configured model");
+     const Json model = Json::parse(make_model_object("qwen", 7, 240000));
+     failures += check(model["max_model_len"] == 240000,
+                       "model lookup advertises the configured context limit");

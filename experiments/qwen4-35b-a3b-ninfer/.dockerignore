@@ -1,0 +1,6 @@
+.git
+work
+runs
+__pycache__
+**/__pycache__
+.env*

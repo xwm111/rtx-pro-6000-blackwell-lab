@@ -1,0 +1,744 @@
+{
+  "source_revision": "cad1f6be6a0dfaf5fa1fbdd47b2f7a18dd547681",
+  "template_revision": "007cddbfff128ee6eeddeb516f978b521c8dcb74",
+  "measured_artifact_sha256": "4cb177f9c2133c7cf0ae41d75da7692bec53ab3753e6a350cd7f66e2e456566c",
+  "artifact_bytes": 34205682944,
+  "sites": 122,
+  "minimum_sampled_cosine": 0.9965916872024536,
+  "payloads": {
+    "text/layers/0/moe/experts/down": "894cce1b63f0238e109dbe3e550b6f26ea92a86545c34e33e7f3d43f96891eea",
+    "text/layers/0/moe/shared/down": "0e479ef3ec42194a83d83f7b09be0d2c55bc6508fb6ad14dea6c87ab856f3c65",
+    "text/layers/0/gdn/output": "1718fceb3501ec9f920a2c1e08ec8c664a0e45bb93a906074786ca0033aa0f39",
+    "text/layers/1/moe/experts/down": "c6ba65e29265d0f03f077df308f7a397394d89640da73f28167db0be0b1baefc",
+    "text/layers/1/moe/shared/down": "168921be088aef80fb5459d37980639e5c277515b6ead44a01378b8c87bb0bab",
+    "text/layers/1/ple/value": "bdfc8702e0d1572ec461d912417246887c8a1783891bfa945e35d00d3557b3fd",
+    "text/layers/1/gdn/output": "ba956ab8689be53596ac33d03cbb94cc52b4b237dd8dd3f1fe1907dcc19ad257",
+    "text/layers/10/moe/experts/down": "513a72a16c33b2a791af93bad43cb049ede369662dff0cf65ad89bdb7ccdd9bc",
+    "text/layers/10/moe/shared/down": "10b4cb0535882fe2bb4b7c66e3a1dac6817ac83dbcee844a1696f63ed39ae8f1",
+    "text/layers/10/gdn/output": "55d8ef6c6055983ce6d635b33c472b2bfdb5de77b89fd5135e6d53de10d4ae11",
+    "text/layers/11/attention/output": "1d1ea1ebbbf0a2ab57b68dad4517026b7766cd12ce98417a43b974d759aa1f30",
+    "text/layers/11/moe/experts/down": "916c0f63683fd0abd6a9868f464ace8d31aaf964447d742dd9a934ec5941429f",
+    "text/layers/11/moe/shared/down": "84c1fe765ecedf6ab44b8869d97b7fa2892ad0f5a6b1bfca31e93e30b8d84dd3",
+    "text/layers/12/moe/experts/down": "2581a1d292b1739bdd848f4cbee2cddc180e26b3528c2738a3ff6a39b253bc5f",
+    "text/layers/12/moe/shared/down": "2c94f90b8c88cd3324a7fa2d8a52b00eabefe6d822db145a3267dc6f1b107be3",
+    "text/layers/12/gdn/output": "12de2725fe516c81759df43dd5b33180d7d2a48e7889af5c478bf0a456dbff19",
+    "text/layers/13/moe/experts/down": "164abd61d98322eb382e3152e18bdc141f887aed6d9415eb0216cbaa1432b4aa",
+    "text/layers/13/moe/shared/down": "9b7322375bfb5209b22d444e8738134601378fdda14a39ada5e7aa771a346162",
+    "text/layers/13/gdn/output": "d766018df963261aef96a33e07ac60148e64fa8f80348a128fd2833d26e33355",
+    "text/layers/14/moe/experts/down": "7bc006ca0253ab7d25ceb5599235f8f549c143e51b460743483bb37d8a7b67cf",
+    "text/layers/14/moe/shared/down": "3cec8f39017eff31536c16bead679881e785b4242dd2cc27619228a12b89f9b8",
+    "text/layers/14/gdn/output": "c421e8dafa26ed67e673c746b920983920d090854dca0611e1aa5ac2ceef09fc",
+    "text/layers/15/attention/output": "1037d3b73504a15e0ec675ffc82313ee19a6bbba21429ad9b684c249b3f84e4d",
+    "text/layers/15/moe/experts/down": "54b8f3734d25c144ad624c314a6b2a4a1ddb437de49d21a6ebec1dfb2dd10339",
+    "text/layers/15/moe/shared/down": "4217f0fd3374c5c3c0101ffaf589b2c2deadc09ce782840dc1910261ac1d3403",
+    "text/layers/16/moe/experts/down": "56b97f6631556f2cb63bbcf495876d86bb5a9eff084416446038ec7acb373f06",
+    "text/layers/16/moe/shared/down": "37d8ff7ef393fc5fc880a6d17ab7f3c1bab7bf1e1ee3bf08b57ae9e97473b9e7",
+    "text/layers/16/gdn/output": "cb88d5f48a9fb866158667240de0f6c47b11a12ae64dbce8308d9aecf0cac1ef",
+    "text/layers/17/moe/experts/down": "ee2a84536f3af202d40b4368c74cbb98ebd5e94eba41211ec8d6bd5d3db1627b",
+    "text/layers/17/moe/shared/down": "901330e38bdb1564070edc5ef93aacb243c10f8881a85044922acdc7972f1cfc",
+    "text/layers/17/gdn/output": "f9ee382f9eb7b1c005e141a31cc64af5fdbaaa2abcbfa78e5db32dbfc580eb5e",
+    "text/layers/18/moe/experts/down": "b3dd05f376e706e90a1c9f02e58e2c49e9c42735f94c179defd3b6c10dfe286a",
+    "text/layers/18/moe/shared/down": "c22d6c83a87a731de5b03003043d39b2493617906054bcdb7dc9635ce9397d71",
+    "text/layers/18/gdn/output": "677f19bf5e50f042d9bf88ecb94562d52fb610a7bbd3e6d40cab6ad8cd2cb69d",
+    "text/layers/19/attention/output": "b7dd6762532b6c9b12ae24e3c3ee1db39a6f47944282824171f9d30653b995c8",
+    "text/layers/19/moe/experts/down": "f5742a1bffbd346a4e8bf9338ba08fa81559323e13f36d093158e979157a4d14",
+    "text/layers/19/moe/shared/down": "d068c8ffe39d400a123a3c6eab30d76e40366000c8c334f35566090cb18cf42b",
+    "text/layers/2/moe/experts/down": "43f4c770181caa1bb007173816934464ddb4ebb4140fcb2ef37a1bc4e53c1bdc",
+    "text/layers/2/moe/shared/down": "c46c4f5856bdb9aea68b9c2b6ca09e5adf9ae011fa4f29612687feea41e6a385",
+    "text/layers/2/gdn/output": "409afc71f1b35aea367bb1e9add8fab275a31fb09cb842a4772ff9cec2e650c7",
+    "text/layers/20/moe/experts/down": "2b16990e9ec6c82d42d5d733345a428c74a128be396efa7f5a3dfbc08dd981bd",
+    "text/layers/20/moe/shared/down": "9d028853da501d7db3ad73ad559224b2bdcf912d4a2ed7d91097096bb5b3ebd4",
+    "text/layers/20/gdn/output": "c3e2fde99ef6d75d82ab1394ba8fec4c5dd91a1d0f80d8285ab07cd68de19f50",
+    "text/layers/21/moe/experts/down": "712effd3748a1a9dd40d3a21c4e6cc47f5314933732974b00a7596e3de087add",
+    "text/layers/21/moe/shared/down": "d8f45db0f6b2e601b589a4a7e07fbfb5a32cd8442c609d00e3a70f4a3b7bda80",
+    "text/layers/21/gdn/output": "e981ff3036ed2a88c4497e1fb9acd00653462dcce2837262d6395539db47da6a",
+    "text/layers/22/moe/experts/down": "eab4d8b0a610b15f17f907b7269257e1155b1cfa2cc59e82710f2de1f232979d",
+    "text/layers/22/moe/shared/down": "094238be249d87d72598c8ce92d2285bc11f9fc2fbcbdcac865fe8157e2b87ab",
+    "text/layers/22/gdn/output": "ac68b577a6b07f379c90cfaf2aa179444a8ad34b19c66794a167bc987a26e961",
+    "text/layers/23/attention/output": "6ed83d2bf47436aaecb6283597fad48543fa24649b5075b7341ce11181be083a",
+    "text/layers/23/moe/experts/down": "f6b53d205248da1dbec619d87d82286604b2f6d029693a120079b0eced807e3e",
+    "text/layers/23/moe/shared/down": "edb1f604ccd8fe9c6eefa6ec06d05c35c68662b52fc6b68e7a194e8474840ce5",
+    "text/layers/24/moe/experts/down": "51c23db86d3389e2cb067aa913cd2e38dc2e454052f7eba45a77ec24063b588d",
+    "text/layers/24/moe/shared/down": "9e2733e8aab67fba321e58292a3090e9e3ee08b212f93cfd38889bb5d8468875",
+    "text/layers/24/gdn/output": "5ce03597bce9e971c7129383f83d0157a4761311d368a152858d472f11471251",
+    "text/layers/25/moe/experts/down": "78490d29e038b19a10f9879d9e95dd90143506a56c5fd1faed361873f55bcc35",
+    "text/layers/25/moe/shared/down": "8253007fd79fc86ec4b5da87c9dd28bc97500dc3ca634b71de07a502ba8e9253",
+    "text/layers/25/gdn/output": "fe4ed600dcf944baf59d763d395ec244d548427367d38fbf416ac1bdf48bb4d6",
+    "text/layers/26/moe/experts/down": "0ca8d838a9d7aa3e8a179b1ea79c2c8248c81493993d45a6cc1370d715fb42f6",
+    "text/layers/26/moe/shared/down": "2f3dae18699f06f0734d755e459aea9c26ac4a6121192e84e91555cacc486559",
+    "text/layers/26/gdn/output": "62eda178001c4479320b7d75221f88c97562c66bdbf6a067ed5d2f8897b98064",
+    "text/layers/27/attention/output": "aa38c3c6f96b02afc92e5daa6b5d4a928b52fa650ced015c0c644c5a97a41da1",
+    "text/layers/27/moe/experts/down": "2be8d7f2cc3d111527a2d0a825b1cca5a7a9242007e8575b7ad4f199445fb50c",
+    "text/layers/27/moe/shared/down": "78aade27a9581c6aeb1e632a946ef47dd495804033c2dc39278fe845f7a4e006",
+    "text/layers/28/moe/experts/down": "4f664039547cf6bd6b1a75a191a8a639acdc8b058cf147be71a1ea8e0b50ed18",
+    "text/layers/28/moe/shared/down": "0bbbe76a8b04fc5e52c33cebcaa132654202a0a327979645a89ff6b603a3f30b",
+    "text/layers/28/gdn/output": "b9d95a6efa95d627c22992d6c7bb2cde148ed6ebefc1391234d551c6108419b4",
+    "text/layers/29/moe/experts/down": "d69f395908b2b251b43f8d6f71d0685443ad89a67b858a1cdbe1ab031dd88c30",
+    "text/layers/29/moe/shared/down": "21003fa4c107eb2db187191d042dce01c962354cbd2f4b1b7c2202d825b9b683",
+    "text/layers/29/gdn/output": "a545ed5fbdfed185354b867f33d1e246ecab9ec3756a615954111258d227c62d",
+    "text/layers/3/attention/output": "6e4df9576d7c84782c2a5bd39135410d48524280ee3bda21ca8052edf09ca0d8",
+    "text/layers/3/moe/experts/down": "83c7c01f859d1b936c0dbd3e7207dddb6af12e22c18d5d5cd7d728eb1b59f5d3",
+    "text/layers/3/moe/shared/down": "711088c62faf5b91a46b932d6277ad9bb01eb6ec8819c0a4996612d6377ba035",
+    "text/layers/30/moe/experts/down": "5db74a9d3a96d8439e5df3d71ebd393852a74243aab614a042927323021650a5",
+    "text/layers/30/moe/shared/down": "4bea57883f4b07556808f6eab02001cd4cba2c6a23d865bfc8744258b1f614f0",
+    "text/layers/30/gdn/output": "d83b270b4eeed437b576eae3754da034d20541b57ca3e87dddbd4d2f75bcaa67",
+    "text/layers/31/attention/output": "3f2fbb9c57c16c4af76b3b6a279d20c0ac0529bbabcdbe2d2a41973f9c983827",
+    "text/layers/31/moe/experts/down": "7f3085493fc5188efa674a51f8f0bf95f7e29f244ae9aaa7f8584ad5dbd5cc5d",
+    "text/layers/31/moe/shared/down": "033f1550dc22a0b1839c1c878528b7ba9939f19b03c0ad8415de8572e0d48014",
+    "text/layers/32/moe/experts/down": "f80b6a494156d917d24053e56b5e490fb302f6b608d8c18c43fd159d2e8af519",
+    "text/layers/32/moe/shared/down": "912fd2aabc7baae6b04526f2a857e8a51d3584c72ec7839ccc3fa30204f0ead0",
+    "text/layers/32/gdn/output": "96cf0d583f5ba80516c3a78472e9f046317add54d0050b209822efe0c4b3f010",
+    "text/layers/33/moe/experts/down": "150ac9aaac27327d40531b98d05ecbaef10d4289628b19e569a4dc82488e564e",
+    "text/layers/33/moe/shared/down": "6732af24838770e87325cb732e8e7de1479a6055560f59c5698810da50e40dd8",
+    "text/layers/33/gdn/output": "1f3123ff313cd2ed444ba354ef5a8cd6a1ad456248d0f31111f557e8df79fad7",
+    "text/layers/34/moe/experts/down": "1560730389bf3ffa955f55d4447477305db3d31c6e34f18017da7b8c7d547cbd",
+    "text/layers/34/moe/shared/down": "267f0a37da4a7cb9fbe22d97d02f50f35f061877e055ea74debbb0efa55a1feb",
+    "text/layers/34/gdn/output": "5145ac6fd0c5100eaa2db9c558eb0a64eef941d92ab857acf7852f9c1faf7fa8",
+    "text/layers/35/attention/output": "b8feb94710227f10643f948ffc4290d71b4a419774f42185e1904a428c0d52c9",
+    "text/layers/35/moe/experts/down": "4eca898efa06ff29b8cd125d4e7eb70d0158a9c23ded76667562d6796cff6096",
+    "text/layers/35/moe/shared/down": "b3cff00119ddddd87457e76f0c23cdda14c7f7e944fdbb3b6e198433dc0380d8",
+    "text/layers/36/moe/experts/down": "40e1c2df2c927a8586e85901698f977f5329410f3963e878ddd45af4743512e3",
+    "text/layers/36/moe/shared/down": "065ce97fb4d7a99f25237599ec55d02eaba4012ef8506ead4b782cb7f794f854",
+    "text/layers/36/gdn/output": "fc7bc4a44ad922edb32f38bb4220dfc422056ec3cadb6f6416c67292ced033fd",
+    "text/layers/37/moe/experts/down": "ca78544e0c41d0e8b030ee7855c643d271afdbac7e8d77367453825d7c808f7d",
+    "text/layers/37/moe/shared/down": "b3b039f98f37b74160207d6881568d4906500f72f5c4b9e68c456bfabfee2b19",
+    "text/layers/37/gdn/output": "12783e026f64117c401f08e8a66fe7631be7b387d347860ed125ac654e1042b0",
+    "text/layers/38/moe/experts/down": "9dc69d80d2cd2a26803222224b442fabfa6c176c2c1fb075d8e5fa87e2ec5d2c",
+    "text/layers/38/moe/shared/down": "cc10c8b9eda871b64f6a8c7aad7d7195cbff216fe82269f2f5bb07c13dd7c5a7",
+    "text/layers/38/gdn/output": "d8419028237f04009d384e70ce2ec9f0e079174364e8679c3b36f676d90bf3b1",
+    "text/layers/39/attention/output": "bd909ea8087de35471bb3c40ab9f802089a2f8bb0c4e4cf9e44b420bf41b71cf",
+    "text/layers/39/moe/experts/down": "12b12755e57b04a5db4447e6afdcebe70cedff318f58a031312aae808fea13ec",
+    "text/layers/39/moe/shared/down": "30f00c6a76dda27a36d1a93870056987e6a60587e69edb4ef6fc85bb5d29df5a",
+    "text/layers/4/moe/experts/down": "f4290458a86286f4b334dc2c126b4939fe33d0f8f2a8075aeecfd7375b6238e2",
+    "text/layers/4/moe/shared/down": "74632c75a343c23bf40d51c92f363150eef13df7d653459a51838e8fac1916f1",
+    "text/layers/4/gdn/output": "d62c66cc8e2c6dddcf8257849e046df5b7fa042f5fc51b3e8121b72b6630c331",
+    "text/layers/5/moe/experts/down": "eeb462851bee362f14f986cb93b829272be0d05e7bb6336075c469c56cdad0af",
+    "text/layers/5/moe/shared/down": "59493ae3a06ab4b0345a0923a3330d404d249d48cae08fb5873262fbe16b093c",
+    "text/layers/5/gdn/output": "24171143bc75cf201ea88013241e4f3aabbb1a206fb842fe634ce992de48a4da",
+    "text/layers/6/moe/experts/down": "4ac215e68afd11fba17f3abbe7bd9312cd9e7d265515d04b6cd6ae0390c8aaa1",
+    "text/layers/6/moe/shared/down": "a94eab54228af90c7a7b8b1b26a3a3c49f4988383974af7397cd2612aedd5e88",
+    "text/layers/6/gdn/output": "35eae7279eb89c5bdcf6e4a634c95c7ac178c950a7e986913e89633c7988c221",
+    "text/layers/7/attention/output": "137061d91982811a2da4f3f880ce067754bd895c6c622ef9048f68b08fdc2c7f",
+    "text/layers/7/moe/experts/down": "1ba708fc536b62a1e4423646b34bc1b13c9427f09c5441a3ae816add58b9243a",
+    "text/layers/7/moe/shared/down": "a0522f4f391f40ec315741d25e652da06194dc8c76474cdc7cb52567f768cfa7",
+    "text/layers/8/moe/experts/down": "50692211ef32fafdfe7d3fcdda4d1b499dca7d7bcb2e99a4f5eb3d287f1c4697",
+    "text/layers/8/moe/shared/down": "a6a03ce3421fe405d48641b0d5ee071ea58eb282bb6b93fd90812506c0dd0c4a",
+    "text/layers/8/gdn/output": "24b70bcaa9e5755b7dbed40143b74ac688657426731f5974452d436f3d7f0d15",
+    "text/layers/9/moe/experts/down": "18fff8bc04392c8f534cdd528bc1291976f3ca8977300f4493302c201e4da03f",
+    "text/layers/9/moe/shared/down": "8101a0e7b892705aa2e6be8bb009ce3dbf80020a31e67ef42b4f46774d4347f0",
+    "text/layers/9/gdn/output": "ea35b1236b2adb3fea2f040ef31f30fcfc324728b1b5f0d3cc65a88df69f409a",
+    "text/token_embedding": "7d344ca90df3fc2645d450e27722159867b358a4ae83697c732b5751ec69f981"
+  },
+  "sampled_cosines": [
+    {
+      "site": "text/layers/0/moe/experts/down",
+      "source_cosine": 0.9967840909957886,
+      "base_cosine": 0.9958673715591431
+    },
+    {
+      "site": "text/layers/0/moe/shared/down",
+      "source_cosine": 0.9997611045837402,
+      "base_cosine": 0.9981133937835693
+    },
+    {
+      "site": "text/layers/0/gdn/output",
+      "source_cosine": 0.9996592998504639,
+      "base_cosine": 0.9981885552406311
+    },
+    {
+      "site": "text/layers/1/moe/experts/down",
+      "source_cosine": 0.9967600703239441,
+      "base_cosine": 0.9959593415260315
+    },
+    {
+      "site": "text/layers/1/moe/shared/down",
+      "source_cosine": 0.9997219443321228,
+      "base_cosine": 0.998072624206543
+    },
+    {
+      "site": "text/layers/1/ple/value",
+      "source_cosine": 0.9999990463256836,
+      "base_cosine": 0.9987712502479553
+    },
+    {
+      "site": "text/layers/1/gdn/output",
+      "source_cosine": 0.9996594786643982,
+      "base_cosine": 0.9978891611099243
+    },
+    {
+      "site": "text/layers/10/moe/experts/down",
+      "source_cosine": 0.9967046976089478,
+      "base_cosine": 0.9959681034088135
+    },
+    {
+      "site": "text/layers/10/moe/shared/down",
+      "source_cosine": 0.9996391534805298,
+      "base_cosine": 0.9975654482841492
+    },
+    {
+      "site": "text/layers/10/gdn/output",
+      "source_cosine": 0.9996507167816162,
+      "base_cosine": 0.9975454807281494
+    },
+    {
+      "site": "text/layers/11/attention/output",
+      "source_cosine": 0.9996455907821655,
+      "base_cosine": 0.9977154731750488
+    },
+    {
+      "site": "text/layers/11/moe/experts/down",
+      "source_cosine": 0.9966927766799927,
+      "base_cosine": 0.9959274530410767
+    },
+    {
+      "site": "text/layers/11/moe/shared/down",
+      "source_cosine": 0.9996650815010071,
+      "base_cosine": 0.9977312088012695
+    },
+    {
+      "site": "text/layers/12/moe/experts/down",
+      "source_cosine": 0.9967557191848755,
+      "base_cosine": 0.9958832859992981
+    },
+    {
+      "site": "text/layers/12/moe/shared/down",
+      "source_cosine": 0.9996312260627747,
+      "base_cosine": 0.9983596801757812
+    },
+    {
+      "site": "text/layers/12/gdn/output",
+      "source_cosine": 0.9996557831764221,
+      "base_cosine": 0.9978668689727783
+    },
+    {
+      "site": "text/layers/13/moe/experts/down",
+      "source_cosine": 0.9966164827346802,
+      "base_cosine": 0.9958593845367432
+    },
+    {
+      "site": "text/layers/13/moe/shared/down",
+      "source_cosine": 0.9996446967124939,
+      "base_cosine": 0.998023509979248
+    },
+    {
+      "site": "text/layers/13/gdn/output",
+      "source_cosine": 0.999645471572876,
+      "base_cosine": 0.9979766607284546
+    },
+    {
+      "site": "text/layers/14/moe/experts/down",
+      "source_cosine": 0.9967767000198364,
+      "base_cosine": 0.9958317875862122
+    },
+    {
+      "site": "text/layers/14/moe/shared/down",
+      "source_cosine": 0.9996871948242188,
+      "base_cosine": 0.9979887008666992
+    },
+    {
+      "site": "text/layers/14/gdn/output",
+      "source_cosine": 0.9996424913406372,
+      "base_cosine": 0.9975311756134033
+    },
+    {
+      "site": "text/layers/15/attention/output",
+      "source_cosine": 0.9996482729911804,
+      "base_cosine": 0.9978076219558716
+    },
+    {
+      "site": "text/layers/15/moe/experts/down",
+      "source_cosine": 0.9966496229171753,
+      "base_cosine": 0.9959281086921692
+    },
+    {
+      "site": "text/layers/15/moe/shared/down",
+      "source_cosine": 0.9996606707572937,
+      "base_cosine": 0.9978030920028687
+    },
+    {
+      "site": "text/layers/16/moe/experts/down",
+      "source_cosine": 0.996726393699646,
+      "base_cosine": 0.9958803653717041
+    },
+    {
+      "site": "text/layers/16/moe/shared/down",
+      "source_cosine": 0.999661386013031,
+      "base_cosine": 0.998084306716919
+    },
+    {
+      "site": "text/layers/16/gdn/output",
+      "source_cosine": 0.9996469020843506,
+      "base_cosine": 0.9977390766143799
+    },
+    {
+      "site": "text/layers/17/moe/experts/down",
+      "source_cosine": 0.9967647790908813,
+      "base_cosine": 0.9959314465522766
+    },
+    {
+      "site": "text/layers/17/moe/shared/down",
+      "source_cosine": 0.9996433854103088,
+      "base_cosine": 0.9980188608169556
+    },
+    {
+      "site": "text/layers/17/gdn/output",
+      "source_cosine": 0.9996547698974609,
+      "base_cosine": 0.9980483055114746
+    },
+    {
+      "site": "text/layers/18/moe/experts/down",
+      "source_cosine": 0.9967191815376282,
+      "base_cosine": 0.9959500432014465
+    },
+    {
+      "site": "text/layers/18/moe/shared/down",
+      "source_cosine": 0.9996631145477295,
+      "base_cosine": 0.998033881187439
+    },
+    {
+      "site": "text/layers/18/gdn/output",
+      "source_cosine": 0.999648928642273,
+      "base_cosine": 0.9974983930587769
+    },
+    {
+      "site": "text/layers/19/attention/output",
+      "source_cosine": 0.9996457695960999,
+      "base_cosine": 0.9977177381515503
+    },
+    {
+      "site": "text/layers/19/moe/experts/down",
+      "source_cosine": 0.9966932535171509,
+      "base_cosine": 0.9959148168563843
+    },
+    {
+      "site": "text/layers/19/moe/shared/down",
+      "source_cosine": 0.9996696710586548,
+      "base_cosine": 0.9974807500839233
+    },
+    {
+      "site": "text/layers/2/moe/experts/down",
+      "source_cosine": 0.9967285394668579,
+      "base_cosine": 0.9958823323249817
+    },
+    {
+      "site": "text/layers/2/moe/shared/down",
+      "source_cosine": 0.9996767044067383,
+      "base_cosine": 0.9978022575378418
+    },
+    {
+      "site": "text/layers/2/gdn/output",
+      "source_cosine": 0.9996151924133301,
+      "base_cosine": 0.9978681206703186
+    },
+    {
+      "site": "text/layers/20/moe/experts/down",
+      "source_cosine": 0.996631383895874,
+      "base_cosine": 0.9956773519515991
+    },
+    {
+      "site": "text/layers/20/moe/shared/down",
+      "source_cosine": 0.9996415376663208,
+      "base_cosine": 0.997451901435852
+    },
+    {
+      "site": "text/layers/20/gdn/output",
+      "source_cosine": 0.9996399879455566,
+      "base_cosine": 0.9972760081291199
+    },
+    {
+      "site": "text/layers/21/moe/experts/down",
+      "source_cosine": 0.996696949005127,
+      "base_cosine": 0.9958828687667847
+    },
+    {
+      "site": "text/layers/21/moe/shared/down",
+      "source_cosine": 0.9996841549873352,
+      "base_cosine": 0.9974289536476135
+    },
+    {
+      "site": "text/layers/21/gdn/output",
+      "source_cosine": 0.9996503591537476,
+      "base_cosine": 0.9977020621299744
+    },
+    {
+      "site": "text/layers/22/moe/experts/down",
+      "source_cosine": 0.9965983629226685,
+      "base_cosine": 0.9959282279014587
+    },
+    {
+      "site": "text/layers/22/moe/shared/down",
+      "source_cosine": 0.9996737241744995,
+      "base_cosine": 0.997950553894043
+    },
+    {
+      "site": "text/layers/22/gdn/output",
+      "source_cosine": 0.9996485114097595,
+      "base_cosine": 0.9977895021438599
+    },
+    {
+      "site": "text/layers/23/attention/output",
+      "source_cosine": 0.9996528625488281,
+      "base_cosine": 0.9976760745048523
+    },
+    {
+      "site": "text/layers/23/moe/experts/down",
+      "source_cosine": 0.9967723488807678,
+      "base_cosine": 0.9958281517028809
+    },
+    {
+      "site": "text/layers/23/moe/shared/down",
+      "source_cosine": 0.9996586441993713,
+      "base_cosine": 0.9973758459091187
+    },
+    {
+      "site": "text/layers/24/moe/experts/down",
+      "source_cosine": 0.9967758655548096,
+      "base_cosine": 0.9960155487060547
+    },
+    {
+      "site": "text/layers/24/moe/shared/down",
+      "source_cosine": 0.9996514916419983,
+      "base_cosine": 0.9973286986351013
+    },
+    {
+      "site": "text/layers/24/gdn/output",
+      "source_cosine": 0.9996429085731506,
+      "base_cosine": 0.9978610873222351
+    },
+    {
+      "site": "text/layers/25/moe/experts/down",
+      "source_cosine": 0.9966920018196106,
+      "base_cosine": 0.9960356950759888
+    },
+    {
+      "site": "text/layers/25/moe/shared/down",
+      "source_cosine": 0.99965900182724,
+      "base_cosine": 0.9978675246238708
+    },
+    {
+      "site": "text/layers/25/gdn/output",
+      "source_cosine": 0.9996659159660339,
+      "base_cosine": 0.9972385168075562
+    },
+    {
+      "site": "text/layers/26/moe/experts/down",
+      "source_cosine": 0.9967544674873352,
+      "base_cosine": 0.9958572387695312
+    },
+    {
+      "site": "text/layers/26/moe/shared/down",
+      "source_cosine": 0.9996356964111328,
+      "base_cosine": 0.9972666501998901
+    },
+    {
+      "site": "text/layers/26/gdn/output",
+      "source_cosine": 0.9996598958969116,
+      "base_cosine": 0.9979497194290161
+    },
+    {
+      "site": "text/layers/27/attention/output",
+      "source_cosine": 0.9996569156646729,
+      "base_cosine": 0.9974142909049988
+    },
+    {
+      "site": "text/layers/27/moe/experts/down",
+      "source_cosine": 0.9965916872024536,
+      "base_cosine": 0.9958192110061646
+    },
+    {
+      "site": "text/layers/27/moe/shared/down",
+      "source_cosine": 0.9996570348739624,
+      "base_cosine": 0.9973332285881042
+    },
+    {
+      "site": "text/layers/28/moe/experts/down",
+      "source_cosine": 0.9967422485351562,
+      "base_cosine": 0.9960764646530151
+    },
+    {
+      "site": "text/layers/28/moe/shared/down",
+      "source_cosine": 0.9996828436851501,
+      "base_cosine": 0.9975748062133789
+    },
+    {
+      "site": "text/layers/28/gdn/output",
+      "source_cosine": 0.99964439868927,
+      "base_cosine": 0.9975277781486511
+    },
+    {
+      "site": "text/layers/29/moe/experts/down",
+      "source_cosine": 0.99674391746521,
+      "base_cosine": 0.9959220290184021
+    },
+    {
+      "site": "text/layers/29/moe/shared/down",
+      "source_cosine": 0.9996737241744995,
+      "base_cosine": 0.99754798412323
+    },
+    {
+      "site": "text/layers/29/gdn/output",
+      "source_cosine": 0.9996488690376282,
+      "base_cosine": 0.9981523752212524
+    },
+    {
+      "site": "text/layers/3/attention/output",
+      "source_cosine": 0.9996539354324341,
+      "base_cosine": 0.9977806806564331
+    },
+    {
+      "site": "text/layers/3/moe/experts/down",
+      "source_cosine": 0.9967681765556335,
+      "base_cosine": 0.9959680438041687
+    },
+    {
+      "site": "text/layers/3/moe/shared/down",
+      "source_cosine": 0.9996321201324463,
+      "base_cosine": 0.9976384043693542
+    },
+    {
+      "site": "text/layers/30/moe/experts/down",
+      "source_cosine": 0.996661901473999,
+      "base_cosine": 0.9958544969558716
+    },
+    {
+      "site": "text/layers/30/moe/shared/down",
+      "source_cosine": 0.9996569752693176,
+      "base_cosine": 0.9972026348114014
+    },
+    {
+      "site": "text/layers/30/gdn/output",
+      "source_cosine": 0.9996446371078491,
+      "base_cosine": 0.9978219270706177
+    },
+    {
+      "site": "text/layers/31/attention/output",
+      "source_cosine": 0.9996449947357178,
+      "base_cosine": 0.9977007508277893
+    },
+    {
+      "site": "text/layers/31/moe/experts/down",
+      "source_cosine": 0.9966650009155273,
+      "base_cosine": 0.9960613250732422
+    },
+    {
+      "site": "text/layers/31/moe/shared/down",
+      "source_cosine": 0.9996750354766846,
+      "base_cosine": 0.9976954460144043
+    },
+    {
+      "site": "text/layers/32/moe/experts/down",
+      "source_cosine": 0.9967062473297119,
+      "base_cosine": 0.9959121942520142
+    },
+    {
+      "site": "text/layers/32/moe/shared/down",
+      "source_cosine": 0.9996485710144043,
+      "base_cosine": 0.9975234270095825
+    },
+    {
+      "site": "text/layers/32/gdn/output",
+      "source_cosine": 0.999646008014679,
+      "base_cosine": 0.9973858594894409
+    },
+    {
+      "site": "text/layers/33/moe/experts/down",
+      "source_cosine": 0.9966879487037659,
+      "base_cosine": 0.9958901405334473
+    },
+    {
+      "site": "text/layers/33/moe/shared/down",
+      "source_cosine": 0.9996281266212463,
+      "base_cosine": 0.9967106580734253
+    },
+    {
+      "site": "text/layers/33/gdn/output",
+      "source_cosine": 0.9996580481529236,
+      "base_cosine": 0.998324990272522
+    },
+    {
+      "site": "text/layers/34/moe/experts/down",
+      "source_cosine": 0.9966916441917419,
+      "base_cosine": 0.9959566593170166
+    },
+    {
+      "site": "text/layers/34/moe/shared/down",
+      "source_cosine": 0.9996690154075623,
+      "base_cosine": 0.9972753524780273
+    },
+    {
+      "site": "text/layers/34/gdn/output",
+      "source_cosine": 0.9996461868286133,
+      "base_cosine": 0.9978479743003845
+    },
+    {
+      "site": "text/layers/35/attention/output",
+      "source_cosine": 0.9996529817581177,
+      "base_cosine": 0.9978612065315247
+    },
+    {
+      "site": "text/layers/35/moe/experts/down",
+      "source_cosine": 0.9967538714408875,
+      "base_cosine": 0.9959570169448853
+    },
+    {
+      "site": "text/layers/35/moe/shared/down",
+      "source_cosine": 0.999657154083252,
+      "base_cosine": 0.9974260330200195
+    },
+    {
+      "site": "text/layers/36/moe/experts/down",
+      "source_cosine": 0.9967209100723267,
+      "base_cosine": 0.9959467053413391
+    },
+    {
+      "site": "text/layers/36/moe/shared/down",
+      "source_cosine": 0.9996359944343567,
+      "base_cosine": 0.9964163303375244
+    },
+    {
+      "site": "text/layers/36/gdn/output",
+      "source_cosine": 0.9996553659439087,
+      "base_cosine": 0.9978911876678467
+    },
+    {
+      "site": "text/layers/37/moe/experts/down",
+      "source_cosine": 0.9967329502105713,
+      "base_cosine": 0.9958860874176025
+    },
+    {
+      "site": "text/layers/37/moe/shared/down",
+      "source_cosine": 0.9996735453605652,
+      "base_cosine": 0.9978021383285522
+    },
+    {
+      "site": "text/layers/37/gdn/output",
+      "source_cosine": 0.9996655583381653,
+      "base_cosine": 0.9983395338058472
+    },
+    {
+      "site": "text/layers/38/moe/experts/down",
+      "source_cosine": 0.9967089891433716,
+      "base_cosine": 0.9959251284599304
+    },
+    {
+      "site": "text/layers/38/moe/shared/down",
+      "source_cosine": 0.999676525592804,
+      "base_cosine": 0.9976335763931274
+    },
+    {
+      "site": "text/layers/38/gdn/output",
+      "source_cosine": 0.9996711015701294,
+      "base_cosine": 0.9978521466255188
+    },
+    {
+      "site": "text/layers/39/attention/output",
+      "source_cosine": 0.9996625185012817,
+      "base_cosine": 0.9977801442146301
+    },
+    {
+      "site": "text/layers/39/moe/experts/down",
+      "source_cosine": 0.996688723564148,
+      "base_cosine": 0.9958699941635132
+    },
+    {
+      "site": "text/layers/39/moe/shared/down",
+      "source_cosine": 0.9997121095657349,
+      "base_cosine": 0.9976043105125427
+    },
+    {
+      "site": "text/layers/4/moe/experts/down",
+      "source_cosine": 0.9967168569564819,
+      "base_cosine": 0.9959628582000732
+    },
+    {
+      "site": "text/layers/4/moe/shared/down",
+      "source_cosine": 0.9996844530105591,
+      "base_cosine": 0.9975354075431824
+    },
+    {
+      "site": "text/layers/4/gdn/output",
+      "source_cosine": 0.9996470808982849,
+      "base_cosine": 0.9974326491355896
+    },
+    {
+      "site": "text/layers/5/moe/experts/down",
+      "source_cosine": 0.9966513514518738,
+      "base_cosine": 0.9957041144371033
+    },
+    {
+      "site": "text/layers/5/moe/shared/down",
+      "source_cosine": 0.9996602535247803,
+      "base_cosine": 0.9972147941589355
+    },
+    {
+      "site": "text/layers/5/gdn/output",
+      "source_cosine": 0.9996565580368042,
+      "base_cosine": 0.9980961680412292
+    },
+    {
+      "site": "text/layers/6/moe/experts/down",
+      "source_cosine": 0.9967667460441589,
+      "base_cosine": 0.9958884119987488
+    },
+    {
+      "site": "text/layers/6/moe/shared/down",
+      "source_cosine": 0.9996285438537598,
+      "base_cosine": 0.9973727464675903
+    },
+    {
+      "site": "text/layers/6/gdn/output",
+      "source_cosine": 0.999646008014679,
+      "base_cosine": 0.9975290298461914
+    },
+    {
+      "site": "text/layers/7/attention/output",
+      "source_cosine": 0.9996461272239685,
+      "base_cosine": 0.9973925352096558
+    },
+    {
+      "site": "text/layers/7/moe/experts/down",
+      "source_cosine": 0.9968028664588928,
+      "base_cosine": 0.995941698551178
+    },
+    {
+      "site": "text/layers/7/moe/shared/down",
+      "source_cosine": 0.9996175765991211,
+      "base_cosine": 0.9970095753669739
+    },
+    {
+      "site": "text/layers/8/moe/experts/down",
+      "source_cosine": 0.9966598153114319,
+      "base_cosine": 0.995938777923584
+    },
+    {
+      "site": "text/layers/8/moe/shared/down",
+      "source_cosine": 0.9996505975723267,
+      "base_cosine": 0.9976946711540222
+    },
+    {
+      "site": "text/layers/8/gdn/output",
+      "source_cosine": 0.9996464848518372,
+      "base_cosine": 0.9977791905403137
+    },
+    {
+      "site": "text/layers/9/moe/experts/down",
+      "source_cosine": 0.9967150092124939,
+      "base_cosine": 0.9959173798561096
+    },
+    {
+      "site": "text/layers/9/moe/shared/down",
+      "source_cosine": 0.9996672868728638,
+      "base_cosine": 0.9976850152015686
+    },
+    {
+      "site": "text/layers/9/gdn/output",
+      "source_cosine": 0.9996554255485535,
+      "base_cosine": 0.9978628158569336
+    },
+    {
+      "site": "text/token_embedding",
+      "source_cosine": 0.9996533393859863,
+      "base_cosine": 0.9987362623214722
+    }
+  ]
+}

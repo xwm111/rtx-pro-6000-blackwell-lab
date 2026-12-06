@@ -1,0 +1,14 @@
+RTX PRO 6000 Qwen4 eight-stream field report
+Copyright 2026 xwm111
+
+The integration scripts, documentation and measurements in this repository are
+distributed under the Apache License, Version 2.0. The optional model-alias
+patch modifies NInfer's HTTP model-name handling; its context lines originate
+from Neroued/ninfer, also licensed under Apache-2.0.
+
+External inputs retain their respective licenses. NInfer (Apache-2.0) and
+Maxrio9/basalt (MIT) are fetched from their upstream repositories. Model
+artifacts are obtained from AtomicChat and neroued on Hugging Face. BIG-Bench
+Hard tasks and author prompts are fetched from suzgunmirac/BIG-Bench-Hard at
+the revision recorded in scripts/fetch.sh. Consult each upstream distribution
+for its terms and attribution.
