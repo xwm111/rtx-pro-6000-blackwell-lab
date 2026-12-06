@@ -1,6 +1,6 @@
 # RTX PRO 6000 Blackwell Lab
 
-**English** · [Simplified Chinese](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md)
 
 Model deployment and benchmark reports from a single NVIDIA RTX PRO 6000 Blackwell workstation. Each experiment includes the model revision, hardware, launch settings, test workload, and per-request measurements.
 
